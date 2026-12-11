@@ -8402,7 +8402,16 @@ window.__GVV=window.__GVV||{tester:false};
   /* (11-nov-2026, Iago) «si un alumno entra en Ritmo at home y hace el quiz con la estrellita, que también se le marque
      como hecho… de los que ya hemos dado»: quiz libre terminado → si el portal dejó su cuenta en la cookie de .lmathome.es,
      el servidor lo apunta como el quiz de esa carta SOLO si ya se le lanzó a su grupo (si no, no pasa nada) */
+  /* (11-dic-2026, Iago 18:14 · SEGURIDAD, decisión 626) QUIZ «HECHO» EN ESTE APARATO, SIN CUENTA: al terminar un quiz libre (el
+     portal con pase lo abre con ?quizCarta= y nada más) se deja una galleta en .lmathome.es con la carta y la hora (lm_qh, las 12
+     últimas, 60 días). El portal la lee para pintar «✓ Hecho» en «Tareas de la semana». No lleva ningún dato del alumno ni va a
+     la nube. Para quitarlo: borrar esta función y su llamada. */
+  function lmQuizHechoAparato(carta){ try{ if(!carta || !/(^|\.)lmathome\.es$/.test(location.hostname)) return;
+    var m=document.cookie.match(/(?:^|;\s*)lm_qh=([^;]*)/), l=(m?decodeURIComponent(m[1]):'').split('|').filter(function(x){ return x && x.split('~')[0]!==String(carta); });
+    l.push(String(carta)+'~'+Math.floor(Date.now()/1000)); l=l.slice(-12);
+    document.cookie='lm_qh='+encodeURIComponent(l.join('|'))+';domain=.lmathome.es;path=/;max-age='+(60*86400)+';SameSite=Lax;Secure'; }catch(e){} }
   async function completarLibre(carta){
+    lmQuizHechoAparato(CARTA||carta);   /* (11-dic-2026) «Hecho» en este aparato */
     let cta=''; try{ const m=document.cookie.match(/(?:^|;\s*)lm_cta_ge=([0-9a-f-]{36})/i); cta=m?m[1]:''; }catch(e){}
     if(!cta || !carta) return true;
     try{
